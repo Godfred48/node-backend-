@@ -152,7 +152,70 @@ const updateProject = async (title, description, projectLocation, projectDate, o
 
     return results.rows[0].project_id;
 
-}
+};
+
+// add a user as a volunteer for a project
+const addVolunteer = async (userId, projectId) => {
+    const query = `
+        INSERT INTO project_volunteers (user_id, project_id)
+        VALUES ($1, $2)
+        ON CONFLICT (user_id, project_id) DO NOTHING
+        RETURNING user_id;
+    `;
+
+    const result = await db.query(query, [userId, projectId]);
+
+    // true if a new row was added, false if the user had already volunteered
+    return result.rows.length > 0;
+};
+
+// remove a user from a project's volunteers
+const removeVolunteer = async (userId, projectId) => {
+    const query = `
+        DELETE FROM project_volunteers
+        WHERE user_id = $1 AND project_id = $2;
+    `;
+
+    const result = await db.query(query, [userId, projectId]);
+
+    // true if a row was deleted, false if the user wasn't volunteering
+    return result.rowCount > 0;
+};
+
+// get all projects a user has volunteered for
+const getProjectsByUserId = async (userId) => {
+    const query = `
+        SELECT
+            sp.project_id,
+            sp.title,
+            sp.description,
+            sp.project_date,
+            sp.project_location,
+            sp.organization_id,
+            o.organization_name
+        FROM project_volunteers pv
+        JOIN service_projects sp ON pv.project_id = sp.project_id
+        JOIN organization o ON sp.organization_id = o.organization_id
+        WHERE pv.user_id = $1
+        ORDER BY sp.project_date ASC;
+    `;
+
+    const result = await db.query(query, [userId]);
+    return result.rows;
+};
+
+const isUserVolunteering = async (userId, projectId) => {
+    const query = `
+        SELECT 1
+        FROM project_volunteers
+        WHERE user_id = $1 AND project_id = $2;
+    `;
+    const result = await db.query(query, [userId, projectId]);
+    return result.rows.length > 0;
+};
+
+
 
 export { getAllProjects, getProjectByOrganizationId, getUpcomingProjects,
-     getProjectsDetails, getProjectsByCategoryId, createProject, updateProject}
+     getProjectsDetails, getProjectsByCategoryId, createProject, updateProject,
+     addVolunteer, removeVolunteer, getProjectsByUserId, isUserVolunteering};

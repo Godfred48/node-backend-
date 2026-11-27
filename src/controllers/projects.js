@@ -43,6 +43,13 @@
     const projectId = req.params.id;
     const project = await getProjectsDetails(projectId);
     const categories = await getCategoriesByServiceProjectId(projectId);
+
+    //this content only shows when the user is loggedd in
+    let isVolunteering = false;
+    if (req.session && req.session.user) {
+        isVolunteering = await isUserVolunteering(req.session.user.user_id, projectId);
+    }
+
     res.render('project', { title: project.title, project, categories });
  };
 
