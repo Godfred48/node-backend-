@@ -748,3 +748,112 @@ main form button[type="submit"]:focus {
   border: none;
   box-shadow: none;
 }
+
+
+/* ===== Responsive navigation (hamburger) ===== */
+.nav-bar {
+  display: none;               /* only shown on small and medium screens */
+}
+
+.nav-menu {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 960px;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.nav-toggle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.nav-toggle:hover,
+.nav-toggle:focus-visible {
+  background: var(--navy-dark);
+  border-color: #f1d58a;
+  outline: none;
+}
+
+.nav-toggle .bar {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: #fff;
+  border-radius: 2px;
+  transition: transform 0.25s, opacity 0.2s;
+}
+
+/* Turn the three bars into an X when the menu is open */
+.nav-toggle[aria-expanded="true"] .bar:nth-child(1) {
+  transform: translateY(8px) rotate(45deg);
+}
+.nav-toggle[aria-expanded="true"] .bar:nth-child(2) {
+  opacity: 0;
+}
+.nav-toggle[aria-expanded="true"] .bar:nth-child(3) {
+  transform: translateY(-8px) rotate(-45deg);
+}
+
+.nav-brand {
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Small and medium screens */
+@media (max-width: 900px) {
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 1.25rem;
+  }
+
+  .nav-menu {
+    display: none;             /* hidden until the button is pressed */
+    flex-direction: column;
+    gap: 0;
+    max-width: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .nav-menu.open {
+    display: flex;
+  }
+
+  .nav-menu li {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .nav-menu li:last-child {
+    border-bottom: none;
+  }
+
+  .nav-menu a {
+    padding: 0.9rem 1.5rem;
+    text-align: left;
+  }
+}
+
+/* Large screens: normal horizontal nav, no button or brand */
+@media (min-width: 901px) {
+  .nav-toggle,
+  .nav-brand {
+    display: none;
+  }
+}
