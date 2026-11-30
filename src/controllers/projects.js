@@ -6,6 +6,8 @@
  import { getAllOrganizations } from '../models/organizations.js';
  import { body , validationResult } from 'express-validator'; //imported from express to validate for before processing 
  import { updateProject } from '../models/projects.js';
+ import { addVolunteer, removeVolunteer } from '../models/projects.js';
+ import { isUserVolunteering } from '../models/projects.js';
 
  //define validation and sanitation rules for new project form
  const projectValidation = [
@@ -50,7 +52,7 @@
         isVolunteering = await isUserVolunteering(req.session.user.user_id, projectId);
     }
 
-    res.render('project', { title: project.title, project, categories });
+    res.render('project', { title: project.title, project, categories, isVolunteering});
  };
 
  //function controller for creating a new project
@@ -127,4 +129,34 @@ const processEditProjectForm = async(req, res) =>{
   res.redirect(`/project/${projectId}`);
 }
 
-export { showProjectsPage, showProjectDetailsPage, showNewProjectForm, showEditProjectForm ,projectValidation, processNewProjectForm , processEditProjectForm};
+//controller for volunteering 
+//adding new volunteer
+const processVolunteer = async (req, res) => {
+    const projectId = req.params.projectId;
+    const userId = req.session.user.user_id;   // from the session, never from the form
+
+    const added = await addVolunteer(userId, projectId);  
+    req.flash(added ? 'success' : 'info',
+              added ? 'Thank you for volunteering!' : 'You are already volunteering for this project.');
+    res.redirect(`/project/${projectId}`);
+};
+
+//controller to unvolnteer
+const processUnvolunteer = async (req, res) => {
+    const projectId = req.params.projectId;
+    const userId = req.session.user.user_id;
+
+    const removed = await removeVolunteer(userId, projectId);
+    req.flash(removed ? 'success' : 'info',
+              removed ? 'You are no longer volunteering for this project.' : 'You were not volunteering for this project.');
+    // only two allowed destinations, never a raw URL from the form
+    const redirectTo = req.body.returnTo === 'dashboard'
+        ? '/dashboard'
+        : `/project/${projectId}`;
+
+    res.redirect(redirectTo);
+};
+
+export { showProjectsPage, showProjectDetailsPage, showNewProjectForm, showEditProjectForm
+     ,projectValidation, processNewProjectForm , processEditProjectForm, processUnvolunteer,
+    processVolunteer};

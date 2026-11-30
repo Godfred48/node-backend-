@@ -33,6 +33,22 @@
     </article>
 
     <br>
+    <!---volunteer page when -->
+    <% if (isLoggedIn) { %>
+        <div class="volunteer-box">
+            <% if (isVolunteering) { %>
+                <p class="volunteer-status">&#10003; You are volunteering for this project.</p>
+                <form action="/unvolunteer/<%= project.project_id %>" method="POST">
+                    <button type="submit" class="link-button">Remove me as a volunteer</button>
+                </form>
+            <% } else { %>
+                <form action="/volunteer/<%= project.project_id %>" method="POST">
+                    <button type="submit" class="link-button">Volunteer for this project</button>
+                </form>
+            <% } %>
+        </div>
+    <% } %>
+
     <% if (user && user.role_name === 'admin') { %>
         <a href="/assign-categories/<%= project.project_id %>">Edit Categories</a>
     <% } %>

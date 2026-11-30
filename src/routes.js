@@ -13,7 +13,7 @@ import { processAssignCategoriesForm, showAssignCategoriesForm } from './control
 import { showEditProjectForm, processEditProjectForm } from './controllers/projects.js';
 import { showNewCategoryForm, processNewCategoryForm, showUpdateCategoryForm, processUpdateCategoryForm} from './controllers/categories.js';
 import { showUserRegistrationForm, processUserRegistrationForm ,showLoginForm,processLoginForm, processLogout, requireLogin, showDashboard, requireRole ,showUsersPage} from './controllers/user.js';
-
+import { processVolunteer, processUnvolunteer } from './controllers/projects.js';
 
 const router = express.Router(); //assign Router from express as router
 
@@ -49,6 +49,9 @@ router.post('/login', processLoginForm);
 router.get('/logout', processLogout);
 // Protected dashboard route
 router.get('/dashboard', requireLogin, showDashboard);
+//route for volunteering for a project 
+router.post('/volunteer/:projectId', requireLogin, processVolunteer);
+router.post('/unvolunteer/:projectId', requireLogin, processUnvolunteer);
 // error-handling routes
 router.get('/test-error', testErrorPage);
 

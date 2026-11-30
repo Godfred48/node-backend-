@@ -7,6 +7,31 @@
     <p>Name: <%= name %></p>
     <p>Username: <%= email %></p>
 
+    <% if (user && user.role_name ==='user') { %>
+        <h2>Projects You Are Volunteering For</h2>
+
+        <% if (projects.length === 0) { %>
+            <p>You have not volunteered for any projects yet. <a href="/projects">Browse projects</a></p>
+        <% } else { %>
+            <ul class="volunteer-list">
+                <% projects.forEach(project => { %>
+                    <li>
+                        <div class="volunteer-info">
+                            <a href="/project/<%= project.project_id %>"><strong><%= project.title %></strong></a>
+                            <span><%= project.organization_name %> &middot;
+                                <%= new Date(project.project_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) %>
+                                &middot; <%= project.project_location %></span>
+                        </div>
+                        <form action="/unvolunteer/<%= project.project_id %>" method="POST">
+                            <input type="hidden" name="returnTo" value="dashboard" />
+                            <button type="submit" class="link-button">Remove me</button>
+                        </form>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } %>
+    <% } %>
+    
 </main>
 
 <% if (user && user.role_name ==='admin') { %>
